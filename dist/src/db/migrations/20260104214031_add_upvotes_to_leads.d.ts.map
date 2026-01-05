@@ -1,0 +1,1 @@
+{"version":3,"file":"20260104214031_add_upvotes_to_leads.d.ts","sourceRoot":"","sources":["../../../../src/db/migrations/20260104214031_add_upvotes_to_leads.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,IAAI,EAAE,MAAM,MAAM,CAAC;AAGjC,wBAAsB,EAAE,CAAC,IAAI,EAAE,IAAI,GAAG,OAAO,CAAC,IAAI,CAAC,CAIlD;AAGD,wBAAsB,IAAI,CAAC,IAAI,EAAE,IAAI,GAAG,OAAO,CAAC,IAAI,CAAC,CAIpD"}

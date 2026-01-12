@@ -49,7 +49,7 @@ export const forwardLead = async (req: Request, res: Response): Promise<void> =>
 export const updateLeadStatus = async (req: Request, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
-        const { status, reward_action } = req.body; // reward_action: 'RECOMMEND', 'APPROVE'
+        const { status, reward_action } = req.body; // reward_action: 'RECOMMEND', 'APPROVE', 'CLAIM'
         const user = (req as AuthRequest).user;
 
         if (!user) { res.status(403).json({ error: 'Auth required' }); return; }
@@ -57,11 +57,8 @@ export const updateLeadStatus = async (req: Request, res: Response): Promise<voi
         await db.transaction(async (trx: Knex.Transaction) => {
             const updateData: any = {};
 
-            if (status) updateData.status = status;
-
             // Reward Logic
             if (reward_action === 'RECOMMEND') {
-                // Check if user allowed (Special Unit Head or similar) - For demo, allow all but Constable
                 updateData.reward_status = 'RECOMMENDED';
             }
 
@@ -71,6 +68,19 @@ export const updateLeadStatus = async (req: Request, res: Response): Promise<voi
                 }
                 updateData.reward_status = 'APPROVED';
                 updateData.reward_approved_by = user.id;
+            }
+
+            if (reward_action === 'CLAIM') {
+                updateData.reward_status = 'CLAIMED';
+                updateData.status = 'ACTIONED'; // Implicitly resolve
+            }
+
+            // Status Actions for Unpublish or General Update
+            if (status === 'UNPUBLISH') {
+                updateData.is_public = false;
+                updateData.status = 'CLOSED';
+            } else if (status) {
+                updateData.status = status;
             }
 
             if (Object.keys(updateData).length > 0) {
@@ -102,8 +112,62 @@ export const getLeadDetails = async (req: Request, res: Response): Promise<void>
             res.status(404).json({ error: 'Lead not found' });
             return;
         }
-        res.json(lead);
+
+        const media = await db('media').where({ lead_id: id });
+        const mediaWithUrls = media.map((m: any) => {
+            let filePath = m.file_path;
+            if (filePath.includes('uploads/')) {
+                filePath = filePath.split('uploads/')[1];
+            }
+            return {
+                ...m,
+                file_path: `${req.protocol}://${req.get('host')}/uploads/${filePath}`
+            };
+        });
+
+        res.json({ ...lead, media: mediaWithUrls });
     } catch (error) {
         res.status(500).json({ error: 'Server error' });
+    }
+};
+
+export const pinLead = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const lead = await db('leads').where({ id }).first();
+        if (!lead) { res.status(404).json({ error: 'Lead not found' }); return; }
+
+        await db('leads').where({ id }).update({ is_pinned: !lead.is_pinned });
+        res.json({ success: true, is_pinned: !lead.is_pinned });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to toggle pin' });
+    }
+};
+
+export const rateLead = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const { rating } = req.body;
+        if (typeof rating !== 'number' || rating < 0 || rating > 5) {
+            res.status(400).json({ error: 'Invalid rating' });
+            return;
+        }
+
+        await db('leads').where({ id }).update({ intelligence_rating: rating });
+        res.json({ success: true, rating });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to rate' });
+    }
+};
+
+export const updateInternalNotes = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const { notes } = req.body;
+
+        await db('leads').where({ id }).update({ internal_notes: notes });
+        res.json({ success: true, notes });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to update notes' });
     }
 };

@@ -8,7 +8,9 @@ const app = express();
 
 // Security Middleware
 const helmetFunc = (helmet as any).default || helmet;
-app.use(helmetFunc());
+app.use(helmetFunc({
+    crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 
 const corsFunc = (cors as any).default || cors;
 app.use(corsFunc({
@@ -19,7 +21,9 @@ app.use(corsFunc({
 const rateLimitFunc = (rateLimit as any).default || rateLimit;
 const limiter = (rateLimitFunc as any)({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per windowMs
+    max: 10000, // Limit each IP to 10000 requests per windowMs
+    standardHeaders: true,
+    legacyHeaders: false,
 });
 app.use(limiter);
 
@@ -29,6 +33,15 @@ import leadRoutes from './routes/leadRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 
 app.use(express.json());
+
+import path from 'path';
+// Serve uploaded files statically
+app.use('/uploads', express.static(path.join(process.cwd(), 'public/uploads'), {
+    setHeaders: (res) => {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+    }
+}));
 
 // Routes
 app.use('/api/auth', authRoutes);

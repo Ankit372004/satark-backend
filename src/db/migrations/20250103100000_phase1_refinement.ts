@@ -3,30 +3,28 @@ import type { Knex } from "knex";
 export async function up(knex: Knex): Promise<void> {
     // 1. Lead Categories
     await knex.schema.createTable("lead_categories", (table) => {
-        table.increments("id").primary();
-        table.string("name").unique().notNullable();
+        table.string("id").primary(); // Changed from increments to string for stable IDs
+        table.string("label").notNullable(); // Changed name to label for consistency
         table.integer("priority_weight").defaultTo(1);
     });
 
     // 2. Refine Units
     await knex.schema.alterTable("units", (table) => {
         table.uuid("district_id").references("id").inTable("units").onDelete("SET NULL");
-        // type is already there, but we need to ensure values match if we use check constraints.
-        // For now, we assume the string value handling in logic is sufficient.
     });
 
     // 3. Refine Users
     await knex.schema.alterTable("users", (table) => {
-        table.string("username").unique(); // We'll fill this in seed or allow null for existing then update
+        table.string("username").unique();
         table.string("full_name");
         table.string("rank");
     });
 
     // 4. Refine Leads
     await knex.schema.alterTable("leads", (table) => {
-        table.integer("category_id").references("id").inTable("lead_categories");
+        table.string("category_id").references("id").inTable("lead_categories"); // References string ID
         table.dateTime("incident_time");
-        table.jsonb("details"); // For nested Person/Vehicle forms
+        table.jsonb("details");
         table.text("triage_notes");
         table.enum("triage_action", ["ASSIGN_IO", "FORWARD", "DISCARD"]).nullable();
     });

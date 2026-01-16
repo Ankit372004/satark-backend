@@ -11,6 +11,11 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     try {
         const { email, password } = req.body;
 
+        // Input validation
+        if (!email || !password) {
+            return res.status(400).json({ error: 'Email and password are required' });
+        }
+
         // --- DEMO MODE BYPASS ---
         const MOCK_USERS: any = {
             'sho.chanakyapuri@delhipolice.gov.in': { id: 'u3', name: 'SHO Chanakyapuri', role: 'SHO', unit_id: 'u4' },

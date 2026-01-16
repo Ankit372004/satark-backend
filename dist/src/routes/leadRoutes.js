@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { submitLead, getLeads, trackLead, getPublicLeads, getPublicLeadDetail, voteLead } from '../controllers/leadController.js';
-import { forwardLead, updateLeadStatus, getLeadDetails } from '../controllers/leadActionController.js';
+import { forwardLead, updateLeadStatus, getLeadDetails, pinLead, rateLead, updateInternalNotes } from '../controllers/leadActionController.js';
 import { assignLead, submitATR } from '../controllers/commandCenterController.js';
 import { authenticateToken, checkRole } from '../middleware/authMiddleware.js';
 import { checkJurisdiction } from '../middleware/jurisdictionMiddleware.js';
@@ -17,5 +17,8 @@ router.post('/:id/forward', authenticateToken, checkJurisdiction, forwardLead);
 router.patch('/:id/status', authenticateToken, checkJurisdiction, updateLeadStatus);
 router.post('/:id/assign', authenticateToken, checkJurisdiction, assignLead);
 router.post('/:id/atr', authenticateToken, checkJurisdiction, submitATR);
+router.patch('/:id/pin', authenticateToken, checkJurisdiction, pinLead);
+router.patch('/:id/rate', authenticateToken, checkJurisdiction, rateLead);
+router.patch('/:id/notes', authenticateToken, checkJurisdiction, updateInternalNotes);
 export default router;
 //# sourceMappingURL=leadRoutes.js.map

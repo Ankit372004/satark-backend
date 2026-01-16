@@ -18,8 +18,14 @@ export const checkJurisdiction = async (req: Request, res: Response, next: NextF
             return;
         }
 
-        // Rule 1: Special CP can see everything (HQ level - strictly speaking 'Spl. CP' role)
         if (user.role === 'Spl. CP' || user.role === 'Jt. CP') { // Adding Jt. CP for filtering
+            return next();
+        }
+
+        // Rule 1.5: Universal Access for Public/Safe Leads
+        // All officers can see WANTED, MISSING, ALERTS regardless of jurisdiction
+        const SHARED_STATUSES = ['WANTED', 'MISSING', 'ALERT', 'INFO_SEEKING'];
+        if (lead.is_public || SHARED_STATUSES.includes(lead.status)) {
             return next();
         }
 

@@ -31,6 +31,22 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
     }
 };
 
+export const optionalAuthenticateToken = (req: Request, res: Response, next: NextFunction): void => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (token) {
+        try {
+            const decoded = jwtInstance.verify(token, config.jwtSecret) as any;
+            (req as AuthRequest).user = decoded;
+        } catch (err) {
+            console.warn("Optional Auth: Invalid Token", err);
+            // Do not block, just proceed as anonymous
+        }
+    }
+    next();
+};
+
 export const checkRole = (roles: string[]) => {
     return (req: Request, res: Response, next: NextFunction): void => {
         const user = (req as AuthRequest).user;

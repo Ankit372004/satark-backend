@@ -52,7 +52,7 @@ export const processMultipleEvidence = async (files) => {
         });
         evidenceManifest.push({
             original_name: file.originalname,
-            file_path: file.path,
+            file_path: `uploads/${path.basename(file.path)}`,
             hash_sha256: fileHash, // Matching DB column name if possible or map later
             mime_type: file.mimetype,
             size_bytes: file.size
